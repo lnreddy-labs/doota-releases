@@ -1274,6 +1274,61 @@ tbody tr:hover td {
   color: var(--put-fg);
 }
 
+.release-tag-pill--nightly {
+  background: rgba(99, 102, 241, 0.14);
+  border-color: rgba(129, 140, 248, 0.45);
+  color: var(--accent-bright);
+}
+
+.release-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.channel-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+.channel-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.channel-btn:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.channel-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.channel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.channel-btn:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
 .download-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

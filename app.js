@@ -4,6 +4,7 @@
   const REPO_OWNER = 'lnreddy-labs';
   const REPO_NAME = 'doota-releases';
   const RELEASES_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
+  const NIGHTLY_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/tags/nightly`;
   const RELEASES_LATEST_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
   const RELEASES_ALL_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`;
 
@@ -478,10 +479,14 @@
     const releasePill = document.getElementById('release-tag-pill');
     const releaseText = document.getElementById('release-status-text');
     const checksumLink = document.getElementById('checksum-link');
+    const channelToggle = document.getElementById('channel-toggle');
+    const btnStable = document.getElementById('channel-btn-stable');
+    const btnNightly = document.getElementById('channel-btn-nightly');
 
     const applyFallback = (message) => {
       if (releasePill) {
-        releasePill.textContent = 'Source & Releases';
+        releasePill.textContent = 'Releases';
+        releasePill.classList.remove('release-tag-pill--nightly');
         releasePill.classList.add('release-tag-pill--fallback');
       }
       if (releaseText) {
@@ -490,97 +495,166 @@
       if (checksumLink) {
         checksumLink.href = RELEASES_ALL_URL;
       }
+      if (channelToggle) {
+        channelToggle.hidden = true;
+      }
     };
 
-    const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    const timeoutId = controller ? window.setTimeout(() => controller.abort(), 5000) : null;
+    const extractShortSha = (release) => {
+      if (!release || typeof release.body !== 'string') return '';
+      const match = release.body.match(/commit\s+`?([0-9a-f]{7,12})`?/i);
+      return match ? match[1] : '';
+    };
 
-    fetch(RELEASES_API_URL, {
-      headers: { Accept: 'application/vnd.github+json' },
-      signal: controller ? controller.signal : undefined
-    })
-      .then((res) => {
-        if (timeoutId) window.clearTimeout(timeoutId);
-        if (!res.ok) {
-          if (res.status === 404) {
-            throw new Error('No tagged release published yet — check GitHub Releases or build from source.');
-          }
-          if (res.status === 403 || res.status === 429) {
-            throw new Error('GitHub API rate limit reached — open GitHub Releases directly for latest binaries.');
-          }
-          throw new Error('Could not query latest release — visit GitHub Releases for available builds.');
-        }
-        return res.json();
-      })
-      .then((release) => {
-        if (!release || typeof release.tag_name !== 'string') {
-          throw new Error('No release metadata returned — open GitHub Releases directly.');
-        }
+    const renderRelease = (release, channel) => {
+      const tag = release.tag_name;
+      const isNightly = channel === 'nightly';
+      const assets = Array.isArray(release.assets) ? release.assets : [];
+      const publishedDate = formatDate(release.published_at || release.created_at);
+      const shortSha = isNightly ? extractShortSha(release) : '';
 
-        const tag = release.tag_name;
-        const assets = Array.isArray(release.assets) ? release.assets : [];
-        const publishedDate = formatDate(release.published_at);
-
-        if (releasePill) {
-          releasePill.textContent = tag;
-          releasePill.classList.remove('release-tag-pill--fallback');
-        }
-        if (releaseText) {
+      if (releasePill) {
+        releasePill.textContent = isNightly && shortSha ? `nightly · ${shortSha}` : tag;
+        releasePill.classList.remove('release-tag-pill--fallback');
+        releasePill.classList.toggle('release-tag-pill--nightly', isNightly);
+      }
+      if (releaseText) {
+        if (isNightly) {
           releaseText.textContent = publishedDate
-            ? `Latest release published ${publishedDate} via GitHub Actions NativeAOT matrix.`
-            : 'Latest release built via GitHub Actions NativeAOT matrix.';
+            ? `Rolling main build updated ${publishedDate} via GitHub Actions NativeAOT matrix.`
+            : 'Rolling main build published via GitHub Actions NativeAOT matrix.';
+        } else {
+          releaseText.textContent = publishedDate
+            ? `Latest stable release published ${publishedDate} via GitHub Actions NativeAOT matrix.`
+            : 'Latest stable release built via GitHub Actions NativeAOT matrix.';
+        }
+      }
+
+      if (btnStable) {
+        btnStable.classList.toggle('active', !isNightly);
+        btnStable.setAttribute('aria-pressed', String(!isNightly));
+      }
+      if (btnNightly) {
+        btnNightly.classList.toggle('active', isNightly);
+        btnNightly.setAttribute('aria-pressed', String(isNightly));
+      }
+
+      const checksumAsset = assets.find((a) => a && a.name === 'SHA256SUMS.txt');
+      if (checksumLink && checksumAsset && checksumAsset.browser_download_url) {
+        checksumLink.href = checksumAsset.browser_download_url;
+        checksumLink.textContent = `SHA256SUMS.txt (${formatBytes(checksumAsset.size)})`;
+      } else if (checksumLink) {
+        checksumLink.href = release.html_url || RELEASES_ALL_URL;
+        checksumLink.textContent = 'SHA256SUMS.txt';
+      }
+
+      Object.entries(PLATFORM_INFO).forEach(([osKey, osInfo]) => {
+        const expectedName = osInfo.pattern(tag);
+        const expectedSymbols = osInfo.symbolsPattern(tag);
+        const asset = assets.find((a) => a && a.name === expectedName);
+        const symAsset = assets.find((a) => a && a.name === expectedSymbols);
+
+        const nameEl = document.getElementById(`dl-file-${osKey}`);
+        const sizeEl = document.getElementById(`dl-size-${osKey}`);
+        const btnEl = document.getElementById(`dl-btn-${osKey}`);
+        const symEl = document.getElementById(`dl-sym-${osKey}`);
+
+        if (nameEl) nameEl.textContent = asset ? asset.name : expectedName;
+        if (sizeEl) sizeEl.textContent = asset ? formatBytes(asset.size) : 'See release page';
+        if (btnEl) {
+          btnEl.href = asset && asset.browser_download_url
+            ? asset.browser_download_url
+            : (release.html_url || RELEASES_LATEST_URL);
+          btnEl.textContent = asset ? `Download ${osInfo.ext}` : 'Open Release';
+        }
+        if (symEl) {
+          if (symAsset && symAsset.browser_download_url) {
+            symEl.href = symAsset.browser_download_url;
+            symEl.textContent = `Debug symbols (${formatBytes(symAsset.size)})`;
+          } else {
+            symEl.href = release.html_url || RELEASES_ALL_URL;
+            symEl.textContent = `Debug symbols (-symbols${osInfo.ext})`;
+          }
         }
 
-        const checksumAsset = assets.find((a) => a && a.name === 'SHA256SUMS.txt');
-        if (checksumLink && checksumAsset && checksumAsset.browser_download_url) {
-          checksumLink.href = checksumAsset.browser_download_url;
-          checksumLink.textContent = `SHA256SUMS.txt (${formatBytes(checksumAsset.size)})`;
-        } else if (checksumLink && release.html_url) {
-          checksumLink.href = release.html_url;
+        if (osKey === detected && heroBtn && asset && asset.browser_download_url) {
+          heroBtn.href = asset.browser_download_url;
+          if (heroOsNote) {
+            const labelTag = isNightly && shortSha ? `nightly · ${shortSha}` : tag;
+            heroOsNote.textContent = `Detected ${osInfo.label} · ${labelTag} (${formatBytes(asset.size)})`;
+          }
         }
+      });
+    };
 
-        Object.entries(PLATFORM_INFO).forEach(([osKey, osInfo]) => {
-          const expectedName = osInfo.pattern(tag);
-          const expectedSymbols = osInfo.symbolsPattern(tag);
-          const asset = assets.find((a) => a && a.name === expectedName);
-          const symAsset = assets.find((a) => a && a.name === expectedSymbols);
-
-          const nameEl = document.getElementById(`dl-file-${osKey}`);
-          const sizeEl = document.getElementById(`dl-size-${osKey}`);
-          const btnEl = document.getElementById(`dl-btn-${osKey}`);
-          const symEl = document.getElementById(`dl-sym-${osKey}`);
-
-          if (nameEl) nameEl.textContent = asset ? asset.name : expectedName;
-          if (sizeEl) sizeEl.textContent = asset ? formatBytes(asset.size) : 'See release page';
-          if (btnEl) {
-            btnEl.href = asset && asset.browser_download_url
-              ? asset.browser_download_url
-              : (release.html_url || RELEASES_LATEST_URL);
-            btnEl.textContent = asset ? `Download ${osInfo.ext}` : 'Open Release';
-          }
-          if (symEl) {
-            if (symAsset && symAsset.browser_download_url) {
-              symEl.href = symAsset.browser_download_url;
-              symEl.textContent = `Debug symbols (${formatBytes(symAsset.size)})`;
-            } else if (release.html_url) {
-              symEl.href = release.html_url;
-            }
-          }
-
-          if (osKey === detected && heroBtn && asset && asset.browser_download_url) {
-            heroBtn.href = asset.browser_download_url;
-            if (heroOsNote) {
-              heroOsNote.textContent = `Detected ${osInfo.label} · ${tag} (${formatBytes(asset.size)})`;
-            }
-          }
-        });
+    const fetchRelease = (url) => {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timeoutId = controller ? window.setTimeout(() => controller.abort(), 5000) : null;
+      return fetch(url, {
+        headers: { Accept: 'application/vnd.github+json' },
+        signal: controller ? controller.signal : undefined
       })
-      .catch((err) => {
-        if (timeoutId) window.clearTimeout(timeoutId);
-        const msg = err && err.name === 'AbortError'
-          ? 'Release lookup timed out — visit GitHub Releases or build from source below.'
-          : (err && err.message) || 'Visit GitHub Releases for latest builds or build from source below.';
-        applyFallback(msg);
+        .then((res) => {
+          if (timeoutId) window.clearTimeout(timeoutId);
+          if (!res.ok) {
+            const err = new Error(`HTTP ${res.status}`);
+            err.status = res.status;
+            throw err;
+          }
+          return res.json();
+        })
+        .then((data) => {
+          if (!data || typeof data.tag_name !== 'string') {
+            throw new Error('Invalid release metadata');
+          }
+          return data;
+        })
+        .catch((err) => {
+          if (timeoutId) window.clearTimeout(timeoutId);
+          throw err;
+        });
+    };
+
+    Promise.allSettled([fetchRelease(RELEASES_API_URL), fetchRelease(NIGHTLY_API_URL)])
+      .then(([stableResult, nightlyResult]) => {
+        const stable = stableResult.status === 'fulfilled' ? stableResult.value : null;
+        const nightly = nightlyResult.status === 'fulfilled' ? nightlyResult.value : null;
+
+        if (!stable && !nightly) {
+          const statuses = [stableResult, nightlyResult]
+            .map((r) => (r.status === 'rejected' && r.reason ? r.reason.status : undefined))
+            .filter(Boolean);
+          if (statuses.includes(403) || statuses.includes(429)) {
+            applyFallback('GitHub API rate limit reached — open GitHub Releases directly for latest binaries.');
+          } else if (statuses.length > 0 && statuses.every((s) => s === 404)) {
+            applyFallback('No published release yet — configure RELEASES_REPO_TOKEN to auto-publish nightly & stable builds.');
+          } else {
+            applyFallback('Could not query release metadata — open GitHub Releases directly for available builds.');
+          }
+          return;
+        }
+
+        if (channelToggle) {
+          channelToggle.hidden = !(stable && nightly);
+        }
+        if (btnStable) {
+          btnStable.disabled = !stable;
+          btnStable.onclick = () => {
+            if (stable) renderRelease(stable, 'stable');
+          };
+        }
+        if (btnNightly) {
+          btnNightly.disabled = !nightly;
+          btnNightly.onclick = () => {
+            if (nightly) renderRelease(nightly, 'nightly');
+          };
+        }
+
+        if (stable) {
+          renderRelease(stable, 'stable');
+        } else {
+          renderRelease(nightly, 'nightly');
+        }
       });
   }
 

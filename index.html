@@ -598,9 +598,15 @@
             <span class="release-tag-pill" id="release-tag-pill">Checking…</span>
             <span id="release-status-text">Querying latest GitHub Release metadata for <code>lnreddy-labs/doota-releases</code>…</span>
           </div>
-          <a class="btn btn-secondary btn-sm" id="checksum-link" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
-            SHA256SUMS.txt
-          </a>
+          <div class="release-controls">
+            <div class="channel-toggle" id="channel-toggle" role="group" aria-label="Release channel" hidden>
+              <button class="channel-btn active" type="button" id="channel-btn-stable" data-channel="stable" aria-pressed="true">Stable</button>
+              <button class="channel-btn" type="button" id="channel-btn-nightly" data-channel="nightly" aria-pressed="false">Nightly (main)</button>
+            </div>
+            <a class="btn btn-secondary btn-sm" id="checksum-link" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
+              SHA256SUMS.txt
+            </a>
+          </div>
         </div>
 
         <div class="download-grid">
