@@ -23,7 +23,7 @@
       title: 'OAuth 2.0 Auth Editor (Zero WebView)',
       file: 'doota-v2-oauth2.png',
       src: 'assets/screenshots/doota-v2-oauth2.png',
-      caption: 'Authorization Code + PKCE (S256) via OS default browser and RFC 8252 loopback listener, Client Credentials (basic/body), and single-flight Refresh Token renewal.'
+      caption: 'Authorization Code + PKCE (S256) via OS default browser and RFC 8252 loopback listener, Client Credentials (basic/body), Password grant, and single-flight Refresh Token renewal.'
     },
     {
       id: 'graphql',
@@ -95,7 +95,7 @@
       title: 'Welcome Screen & Project Hub',
       file: 'doota-welcome.png',
       src: 'assets/screenshots/doota-welcome.png',
-      caption: 'Create a starter sample project, open a local .doota/ folder, clone or initialize a Git repository, and inspect the active secret storage backend.'
+      caption: 'Create a starter sample project, open a local .doota/ folder, launch Scratch Mode, clone or initialize a Git repository, and inspect the active secret storage backend.'
     },
     {
       id: 'aot',
@@ -103,7 +103,7 @@
       title: 'Published NativeAOT Binary (Linux x64)',
       file: 'doota-v2-aot.png',
       src: 'assets/screenshots/doota-v2-aot.png',
-      caption: 'Captured directly from the published 18.29 MiB Linux x64 NativeAOT executable running headlessly via CushtyUI/opengles with zero problems reported by check.'
+      caption: 'Captured directly from the published Linux x64 NativeAOT executable running headlessly via CushtyUI/opengles with zero problems reported by check.'
     }
   ];
 
@@ -112,25 +112,45 @@
       id: 'linux-x64',
       label: 'Linux x64',
       shortLabel: 'Download for Linux x64',
+      primaryLabel: 'Download .tar.gz',
       ext: '.tar.gz',
       pattern: (tag) => `doota-${tag}-linux-x64.tar.gz`,
-      symbolsPattern: (tag) => `doota-${tag}-linux-x64-symbols.tar.gz`
+      symbolsPattern: (tag) => `doota-${tag}-linux-x64-symbols.tar.gz`,
+      symbolsExt: '.tar.gz'
     },
     windows: {
       id: 'win-x64',
       label: 'Windows x64',
       shortLabel: 'Download for Windows x64',
+      primaryLabel: 'Download .zip',
       ext: '.zip',
       pattern: (tag) => `doota-${tag}-win-x64.zip`,
-      symbolsPattern: (tag) => `doota-${tag}-win-x64-symbols.zip`
+      symbolsPattern: (tag) => `doota-${tag}-win-x64-symbols.zip`,
+      symbolsExt: '.zip'
     },
-    macos: {
+    'macos-arm64': {
       id: 'osx-arm64',
       label: 'macOS Apple Silicon',
-      shortLabel: 'Download for macOS arm64',
-      ext: '.tar.gz',
-      pattern: (tag) => `doota-${tag}-osx-arm64.tar.gz`,
-      symbolsPattern: (tag) => `doota-${tag}-osx-arm64-symbols.tar.gz`
+      shortLabel: 'Download DOOTA.app (Apple Silicon)',
+      primaryLabel: 'Download DOOTA.app',
+      fallbackLabel: 'Download .tar.gz',
+      ext: '.zip',
+      pattern: (tag) => `doota-${tag}-osx-arm64.zip`,
+      altPattern: (tag) => `doota-${tag}-osx-arm64.tar.gz`,
+      symbolsPattern: (tag) => `doota-${tag}-osx-arm64-symbols.tar.gz`,
+      symbolsExt: '.tar.gz'
+    },
+    'macos-x64': {
+      id: 'osx-x64',
+      label: 'macOS Intel',
+      shortLabel: 'Download DOOTA.app (Intel Mac)',
+      primaryLabel: 'Download DOOTA.app',
+      fallbackLabel: 'Download .tar.gz',
+      ext: '.zip',
+      pattern: (tag) => `doota-${tag}-osx-x64.zip`,
+      altPattern: (tag) => `doota-${tag}-osx-x64.tar.gz`,
+      symbolsPattern: (tag) => `doota-${tag}-osx-x64-symbols.tar.gz`,
+      symbolsExt: '.tar.gz'
     }
   };
 
@@ -143,7 +163,7 @@
     const combined = `${uaDataPlatform} ${platform} ${ua}`;
 
     if (combined.includes('win')) return 'windows';
-    if (combined.includes('mac') || combined.includes('darwin')) return 'macos';
+    if (combined.includes('mac') || combined.includes('darwin')) return 'macos-arm64';
     if (combined.includes('linux') || combined.includes('x11') || combined.includes('cros')) return 'linux';
     return 'linux';
   }
@@ -469,7 +489,9 @@
       heroBtnLabel.textContent = info.shortLabel;
     }
     if (heroOsNote) {
-      heroOsNote.textContent = `Detected ${info.label} · NativeAOT single-file bundle (${info.ext})`;
+      heroOsNote.textContent = detected === 'macos-arm64'
+        ? 'Detected macOS · Native DOOTA.app bundle (Apple Silicon; Intel Mac x64 also available below)'
+        : `Detected ${info.label} · NativeAOT bundle (${info.ext})`;
     }
 
     document.querySelectorAll('.download-card[data-os]').forEach((card) => {
@@ -550,22 +572,49 @@
 
       Object.entries(PLATFORM_INFO).forEach(([osKey, osInfo]) => {
         const expectedName = osInfo.pattern(tag);
+        const expectedAlt = typeof osInfo.altPattern === 'function' ? osInfo.altPattern(tag) : null;
         const expectedSymbols = osInfo.symbolsPattern(tag);
-        const asset = assets.find((a) => a && a.name === expectedName);
+
+        const primaryAsset = assets.find((a) => a && a.name === expectedName);
+        const altAsset = expectedAlt ? assets.find((a) => a && a.name === expectedAlt) : null;
         const symAsset = assets.find((a) => a && a.name === expectedSymbols);
+
+        // Fall back gracefully to portable tarball on older releases that predated DOOTA.app .zip bundles.
+        const effectivePrimary = primaryAsset || altAsset;
+        const usedFallbackAlt = !primaryAsset && Boolean(altAsset);
 
         const nameEl = document.getElementById(`dl-file-${osKey}`);
         const sizeEl = document.getElementById(`dl-size-${osKey}`);
         const btnEl = document.getElementById(`dl-btn-${osKey}`);
+        const altEl = document.getElementById(`dl-alt-${osKey}`);
         const symEl = document.getElementById(`dl-sym-${osKey}`);
 
-        if (nameEl) nameEl.textContent = asset ? asset.name : expectedName;
-        if (sizeEl) sizeEl.textContent = asset ? formatBytes(asset.size) : 'See release page';
+        if (nameEl) nameEl.textContent = effectivePrimary ? effectivePrimary.name : expectedName;
+        if (sizeEl) sizeEl.textContent = effectivePrimary ? formatBytes(effectivePrimary.size) : 'See release page';
         if (btnEl) {
-          btnEl.href = asset && asset.browser_download_url
-            ? asset.browser_download_url
+          btnEl.href = effectivePrimary && effectivePrimary.browser_download_url
+            ? effectivePrimary.browser_download_url
             : (release.html_url || RELEASES_LATEST_URL);
-          btnEl.textContent = asset ? `Download ${osInfo.ext}` : 'Open Release';
+          if (effectivePrimary) {
+            btnEl.textContent = usedFallbackAlt && osInfo.fallbackLabel
+              ? osInfo.fallbackLabel
+              : osInfo.primaryLabel;
+          } else {
+            btnEl.textContent = 'Open Release';
+          }
+        }
+        if (altEl) {
+          if (primaryAsset && altAsset && altAsset.browser_download_url) {
+            altEl.hidden = false;
+            altEl.href = altAsset.browser_download_url;
+            altEl.textContent = `Portable tarball (${formatBytes(altAsset.size)})`;
+          } else if (usedFallbackAlt) {
+            altEl.hidden = true;
+          } else {
+            altEl.hidden = false;
+            altEl.href = release.html_url || RELEASES_ALL_URL;
+            altEl.textContent = 'Portable tarball (.tar.gz)';
+          }
         }
         if (symEl) {
           if (symAsset && symAsset.browser_download_url) {
@@ -573,15 +622,15 @@
             symEl.textContent = `Debug symbols (${formatBytes(symAsset.size)})`;
           } else {
             symEl.href = release.html_url || RELEASES_ALL_URL;
-            symEl.textContent = `Debug symbols (-symbols${osInfo.ext})`;
+            symEl.textContent = `Debug symbols (-symbols${osInfo.symbolsExt})`;
           }
         }
 
-        if (osKey === detected && heroBtn && asset && asset.browser_download_url) {
-          heroBtn.href = asset.browser_download_url;
+        if (osKey === detected && heroBtn && effectivePrimary && effectivePrimary.browser_download_url) {
+          heroBtn.href = effectivePrimary.browser_download_url;
           if (heroOsNote) {
             const labelTag = isNightly && shortSha ? `nightly · ${shortSha}` : tag;
-            heroOsNote.textContent = `Detected ${osInfo.label} · ${labelTag} (${formatBytes(asset.size)})`;
+            heroOsNote.textContent = `Detected ${osInfo.label} · ${labelTag} (${formatBytes(effectivePrimary.size)})`;
           }
         }
       });

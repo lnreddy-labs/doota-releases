@@ -401,6 +401,18 @@ kbd {
   border-color: var(--del-border);
 }
 
+.method-ws {
+  color: var(--cyan-fg);
+  background: var(--cyan-bg);
+  border-color: rgba(34, 211, 238, 0.3);
+}
+
+.method-sse {
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.14);
+  border-color: rgba(167, 139, 250, 0.3);
+}
+
 /* Sections */
 .section {
   padding: 88px 0;
@@ -1103,12 +1115,23 @@ kbd {
   color: var(--text-secondary);
 }
 
-/* CLI Section */
+/* CLI & MCP Sections */
 .cli-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 24px;
   align-items: start;
+}
+
+.mcp-code-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.mcp-code-stack .exit-codes {
+  margin-top: 2px;
 }
 
 .exit-codes {
@@ -1331,7 +1354,7 @@ tbody tr:hover td {
 
 .download-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
@@ -1424,11 +1447,21 @@ tbody tr:hover td {
   margin-top: auto;
 }
 
+.dl-aux-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .dl-sym-link {
   text-align: center;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   color: var(--text-muted);
+}
+
+.dl-sym-link[hidden] {
+  display: none;
 }
 
 .dl-sym-link:hover {
@@ -1605,6 +1638,12 @@ tbody tr:hover td {
 }
 
 /* Responsive Breakpoints */
+@media (max-width: 1120px) {
+  .download-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1024px) {
   .span-8,
   .span-7,

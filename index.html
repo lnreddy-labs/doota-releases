@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DOOTA — Native Git-Integrated API Workbench</title>
-  <meta name="description" content="DOOTA is a Git-native, local-first, zero-WebView desktop API client built with C# / .NET 10, CushtyUI 0.2.0, and NativeAOT.">
+  <meta name="description" content="DOOTA is a Git-native, local-first, zero-WebView desktop API client built with C# / .NET 10, CushtyUI 0.2.0, and NativeAOT—with a built-in stdio MCP server, native WebSockets &amp; SSE, AWS SigV4/mTLS/OAuth 2.0, sandboxed scripting, and Bruno/Postman migration.">
   <meta name="theme-color" content="#0b0d13">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="styles.css">
@@ -32,6 +32,7 @@
 
       <nav class="nav-links" id="site-nav" aria-label="Primary navigation">
         <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#mcp">MCP</a>
         <a class="nav-link" href="#screenshots">Screenshots</a>
         <a class="nav-link" href="#security">Security</a>
         <a class="nav-link" href="#cli">CLI</a>
@@ -53,11 +54,11 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>NativeAOT · C# / .NET 10 · CushtyUI 0.2.0 · Zero WebView</span>
+            <span>NativeAOT · C# / .NET 10 · CushtyUI 0.2.0 · Zero WebView · Built-in MCP</span>
           </div>
           <h1 class="hero-title">The native Git-integrated API workbench.</h1>
           <p class="hero-subtitle">
-            Requests, collections, environments, assertions, and variable extractors live as clean, diff-friendly JSON under <code>.doota/</code> inside your repository—while secrets, OAuth tokens, and cookies stay strictly local in an <strong>18.29&nbsp;MiB</strong> NativeAOT binary.
+            Requests, collections, environments, assertions, extractors, and sandboxed scripts live as clean, diff-friendly JSON under <code>.doota/</code> inside your repository—while secrets stay strictly local in OS keychains, paired with a built-in <strong>stdio MCP server</strong>, native <strong>WebSockets &amp; SSE</strong>, and zero browser runtime.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" id="hero-download-btn" href="#download">
@@ -74,7 +75,7 @@
               View on GitHub
             </a>
           </div>
-          <p class="hero-os-note" id="hero-os-note">Linux x64, Windows x64, and macOS Apple Silicon bundles via GitHub Releases.</p>
+          <p class="hero-os-note" id="hero-os-note">Linux x64, Windows x64, and macOS (Apple Silicon &amp; Intel) DOOTA.app bundles via GitHub Releases.</p>
         </div>
 
         <div class="hero-visual">
@@ -102,11 +103,11 @@
           <div class="hero-chip-row" aria-label="Verified engineering metrics">
             <span class="metric-chip">
               <span class="chip-dot chip-dot--green" aria-hidden="true"></span>
-              <strong>124/124</strong> tests passing
+              <strong>276+</strong> tests passing
             </span>
             <span class="metric-chip">
               <span class="chip-dot chip-dot--indigo" aria-hidden="true"></span>
-              <strong>18.29 MiB</strong> Linux x64 NativeAOT
+              <strong>7 MCP Tools</strong> built-in (<code>--mcp</code>)
             </span>
             <span class="metric-chip">
               <span class="chip-dot chip-dot--cyan" aria-hidden="true"></span>
@@ -126,7 +127,7 @@
       <div class="container">
         <div class="section-head">
           <span class="section-eyebrow">Architecture &amp; Capabilities</span>
-          <h2 class="section-title">Built for real Git repos, not cloud lock-in</h2>
+          <h2 class="section-title">Built for real Git repos, AI workflows, and zero bloat</h2>
           <p class="section-desc">
             Every workspace artifact is deterministic, source-generated JSON designed to review cleanly in pull requests—powered by a native GPU UI with zero browser engine overhead.
           </p>
@@ -152,23 +153,24 @@
     │       ├── <span class="tok-file">collection.json</span>   <span class="tok-comment"># ApiCollection</span>
     │       ├── <span class="tok-dir">&lt;folder-slug&gt;/</span>
     │       │   ├── <span class="tok-file">folder.json</span>   <span class="tok-comment"># ApiFolder</span>
-    │       │   └── <span class="tok-file">&lt;req&gt;.json</span>    <span class="tok-comment"># Assertions, extractors, OAuth2 config</span>
+    │       │   └── <span class="tok-file">&lt;req&gt;.json</span>    <span class="tok-comment"># Assertions, extractors, auth sans secrets</span>
     │       └── <span class="tok-file">&lt;req&gt;.json</span>        <span class="tok-comment"># Deterministic camelCase JSON</span>
-    └── <span class="tok-dir">environments/</span>
-        └── <span class="tok-file">&lt;env-slug&gt;.json</span>       <span class="tok-comment"># secretRef only — no raw secret values</span></pre>
+    ├── <span class="tok-dir">environments/</span>
+    │   └── <span class="tok-file">&lt;env-slug&gt;.json</span>       <span class="tok-comment"># secretRef only — no raw secret values</span>
+    └── <span class="tok-dir">scripts/</span>                  <span class="tok-comment"># Sandboxed pre/post scripts (relative paths)</span></pre>
               </div>
               <div class="tree-legend">
                 <div class="legend-item">
                   <strong>Committed to Git</strong>
-                  <span>Collections, folders, requests, assertions, extractors, and environment definitions with <code>WhenWritingNull</code> source-generated JSON.</span>
+                  <span>Collections, folders, requests, assertions, extractors, scripts, and environment definitions with <code>WhenWritingNull</code> source-generated JSON.</span>
                 </div>
                 <div class="legend-item">
                   <strong>Strictly Local-Only</strong>
-                  <span>Secrets (<code>ISecretStore</code>), OAuth tokens, execution history, cookies, workspace tabs, and settings stay inside <code>.doota.local/</code> SQLite &amp; OS keychains.</span>
+                  <span>Secrets (<code>ISecretStore</code>), OAuth tokens, AWS/mTLS credentials, execution history, cookies, workspace tabs, and settings stay inside <code>.doota.local/</code> SQLite &amp; OS keychains.</span>
                 </div>
                 <div class="legend-item">
-                  <strong>Interchange Ready</strong>
-                  <span>Import cURL, Postman v2.1, OpenAPI, and HAR; export cURL and OpenAPI 3.0.3; copy redacted cURL with <kbd>Ctrl+Shift+C</kbd>.</span>
+                  <strong>Instant Scratch Mode</strong>
+                  <span>Launch with <code>--scratch</code> or click <em>Quick Scratch Request</em> on Welcome to test endpoints immediately—no Git repo setup required.</span>
                 </div>
               </div>
             </div>
@@ -177,106 +179,220 @@
           <!-- Verified Numbers Card -->
           <article class="bento-card span-4">
             <div class="card-kicker">Verified Metrics</div>
-            <h3 class="card-title">Measured on Linux x64 (.NET 10)</h3>
+            <h3 class="card-title">NativeAOT Engineering Discipline</h3>
             <p class="card-text">
-              Every build enforces <code>TreatWarningsAsErrors</code>, <code>IsAotCompatible</code>, and static WebView scans in CI.
+              Every CI run enforces <code>TreatWarningsAsErrors</code>, <code>IsAotCompatible</code>, zero-reflection JSON source gen, and static WebView scans.
             </p>
             <div class="stats-grid">
               <div class="stat-box">
-                <span class="stat-value">124</span>
-                <span class="stat-label">Tests passing (120 unit/int + 4 E2E)</span>
+                <span class="stat-value">276+</span>
+                <span class="stat-label">Verified unit, integration &amp; E2E tests</span>
               </div>
               <div class="stat-box">
-                <span class="stat-value">18.29 MiB</span>
-                <span class="stat-label">Linux x64 NativeAOT binary</span>
+                <span class="stat-value">7</span>
+                <span class="stat-label">Built-in stdio MCP tools (<code>--mcp</code>)</span>
               </div>
               <div class="stat-box">
-                <span class="stat-value">8</span>
-                <span class="stat-label">Projects in <code>Doota.slnx</code></span>
+                <span class="stat-value">4</span>
+                <span class="stat-label">NativeAOT targets (Linux, Win, macOS arm64/x64)</span>
               </div>
               <div class="stat-box">
                 <span class="stat-value">0</span>
-                <span class="stat-label">WebView / <code>Doota.Core</code> deps</span>
+                <span class="stat-label">WebView / <code>Doota.Core</code> external deps</span>
               </div>
             </div>
-            <div class="method-strip" aria-label="Supported HTTP methods">
+            <div class="method-strip" aria-label="Supported protocols and HTTP methods">
               <span class="method-badge method-get">GET</span>
               <span class="method-badge method-post">POST</span>
               <span class="method-badge method-put">PUT</span>
               <span class="method-badge method-delete">DELETE</span>
+              <span class="method-badge method-ws">WS</span>
+              <span class="method-badge method-sse">SSE</span>
             </div>
           </article>
 
-          <!-- OAuth 2.0 -->
+          <!-- Built-in MCP Server -->
           <article class="bento-card span-4">
-            <div class="card-kicker">Zero-WebView Auth</div>
-            <h3 class="card-title">Full OAuth 2.0 Engine</h3>
+            <div class="card-kicker">AI-Ready · Guardrailed</div>
+            <h3 class="card-title">Built-in Stdio MCP Server (<code>--mcp</code>)</h3>
             <p class="card-text">
-              Authorization Code + PKCE (<code>S256</code>) opens your OS default browser and completes on an RFC 8252 loopback listener—no embedded browser required.
+              Wire Claude Code or Cursor directly into your <code>.doota/</code> workspace with 7 native tools. Secrets resolve locally from OS keychains, responses are scrubbed by <code>SecretRedactor</code>, and <code>ProductionSafetyPolicy</code> blocks mutating prod calls by default.
             </p>
             <div class="feature-pills">
-              <span class="pill">PKCE S256</span>
-              <span class="pill">Client Credentials</span>
-              <span class="pill">Single-flight Refresh</span>
-              <span class="pill">CSRF FixedTimeEquals</span>
+              <span class="pill">7 MCP Tools</span>
+              <span class="pill">Claude Code &amp; Cursor</span>
+              <span class="pill">OS Keychain Secrets</span>
+              <span class="pill">Prod Safety Gate</span>
             </div>
           </article>
 
-          <!-- SQLite Cookies -->
+          <!-- Native WebSockets & SSE -->
           <article class="bento-card span-4">
-            <div class="card-kicker">Local Persistence</div>
-            <h3 class="card-title">Persistent SQLite Cookie Jar</h3>
+            <div class="card-kicker">Real-Time Protocols</div>
+            <h3 class="card-title">Native WebSockets &amp; SSE</h3>
             <p class="card-text">
-              <code>SqliteCookieStore</code> (schema v2) persists cookies across restarts with RFC 6265 domain, IP-literal, path, <code>Secure</code>, and expiry matching plus automatic pruning.
+              Connect to <code>ws://</code> and <code>wss://</code> endpoints via <code>.NET 10 ClientWebSocket</code> with custom headers, <code>Sec-WebSocket-Protocol</code> subprotocols, auth injection, TLS/proxy controls, and clean RFC 6455 close—plus WHATWG <code>text/event-stream</code> SSE parsing.
             </p>
             <div class="feature-pills">
-              <span class="pill">RFC 6265</span>
-              <span class="pill">Auto-Prune</span>
-              <span class="pill">Redacted Export</span>
+              <span class="pill">ClientWebSocket</span>
+              <span class="pill">Subprotocols</span>
+              <span class="pill">WHATWG EventSource</span>
             </div>
           </article>
 
-          <!-- Native Git CLI -->
+          <!-- Full Auth & mTLS -->
           <article class="bento-card span-4">
-            <div class="card-kicker">Real Git Workflows</div>
-            <h3 class="card-title">System <code>git</code> CLI &amp; DX</h3>
+            <div class="card-kicker">Zero-WebView Auth &amp; TLS</div>
+            <h3 class="card-title">AWS SigV4, Digest, NTLM, OAuth 2.0 &amp; mTLS</h3>
             <p class="card-text">
-              Invokes your installed <code>git</code> via <code>ProcessStartInfo</code> (no shell interpolation), keeping <code>~/.ssh</code>, <code>ssh-agent</code>, GPG/SSH signing, and credential helpers intact.
+              Pure .NET <code>AWS4-HMAC-SHA256</code> signing, ephemeral origin-scoped Digest &amp; NTLM, full OAuth 2.0 (PKCE <code>S256</code> loopback, Client Credentials, Password, single-flight Refresh, header/query placement), and <code>.pfx</code>/<code>.pem</code> mTLS client certificates.
+            </p>
+            <div class="feature-pills">
+              <span class="pill">AWS SigV4</span>
+              <span class="pill">Digest / NTLM</span>
+              <span class="pill">OAuth 2.0 PKCE</span>
+              <span class="pill">mTLS .pfx/.pem</span>
+            </div>
+          </article>
+
+          <!-- Migration & Code Snippets -->
+          <article class="bento-card span-4">
+            <div class="card-kicker">Interchange &amp; DX</div>
+            <h3 class="card-title">Bruno, Postman ZIP, <code>.http</code> &amp; Code Snippets</h3>
+            <p class="card-text">
+              Import Bruno (<code>.bru</code> &amp; OpenCollection YAML), Postman v2.0/v2.1 + full Export <code>.zip</code> + Environments, <code>.http</code>/<code>.rest</code>, OpenAPI 3.0.3, HAR, or paste a <code>curl</code> command directly in the URL bar. Export redacted <code>cURL</code>, JS <code>fetch</code>, Python, Go &amp; C# snippets.
+            </p>
+            <div class="feature-pills">
+              <span class="pill">Bruno .bru/YAML</span>
+              <span class="pill">Postman .zip</span>
+              <span class="pill">.http / .rest</span>
+              <span class="pill">5-Lang Snippets</span>
+            </div>
+          </article>
+
+          <!-- Sandboxed Scripting & Dynamic Vars -->
+          <article class="bento-card span-4">
+            <div class="card-kicker">NativeAOT Automation</div>
+            <h3 class="card-title">Sandboxed Pre/Post Scripting &amp; Dynamic Vars</h3>
+            <p class="card-text">
+              Reflection-free JS-like engine exposing <code>doota.env</code>, <code>doota.request</code>, <code>doota.response</code>, <code>doota.crypto</code>, <code>doota.test</code>, and redacted <code>doota.log</code> inside a 10,000-step / 2 s sandbox—alongside built-in <code>{{$guid}}</code>, <code>{{$timestamp}}</code>, and <code>{{$randomEmail}}</code> generators.
+            </p>
+            <div class="feature-pills">
+              <span class="pill">10k-Step / 2s Cap</span>
+              <span class="pill">Zero Reflection</span>
+              <span class="pill">{{$guid}} / {{$timestamp}}</span>
+            </div>
+          </article>
+
+          <!-- Native Git CLI, SQLite Cookies, GraphQL & Zero Telemetry -->
+          <article class="bento-card span-4">
+            <div class="card-kicker">Workbench &amp; Privacy</div>
+            <h3 class="card-title">System <code>git</code> CLI, SQLite Cookies &amp; GraphQL</h3>
+            <p class="card-text">
+              Uses your installed <code>git</code> CLI (semantic JSON diff, Ours vs Theirs conflict resolver, file watcher), persists RFC 6265 cookies in SQLite v2, includes dual-pane GraphQL + waterfall timings, and keeps update checks opt-in with zero telemetry.
             </p>
             <div class="feature-pills">
               <span class="pill">Semantic JSON Diff</span>
-              <span class="pill">Ours vs Theirs</span>
-              <span class="pill">File Watcher</span>
+              <span class="pill">SQLite Cookies</span>
+              <span class="pill">GraphQL</span>
+              <span class="pill">Zero Telemetry</span>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
 
-          <!-- GraphQL & Execution -->
-          <article class="bento-card span-6">
-            <div class="card-kicker">Request Authoring</div>
-            <h3 class="card-title">GraphQL, Variables &amp; Real HTTP Diagnostics</h3>
-            <p class="card-text">
-              Dual-pane GraphQL Query and Variables (JSON) editors sit alongside JSON, raw, form, and multipart body modes. Inspect DNS, TCP, TLS, TTFB, and download timings in the built-in waterfall.
-            </p>
-            <div class="feature-pills">
-              <span class="pill">Request &gt; Env &gt; Collection &gt; Global</span>
-              <span class="pill">HTTP/2 Option</span>
-              <span class="pill">Timing Waterfall</span>
-            </div>
-          </article>
+    <!-- Built-in MCP Server Showcase -->
+    <section class="section" id="mcp">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Built-in Model Context Protocol</span>
+          <h2 class="section-title">Give your AI coding agent safe API superpowers</h2>
+          <p class="section-desc">
+            Launch <code>Doota.App --mcp</code> directly from Claude Code or Cursor. Secrets stay in your OS keychain, outputs are redacted, and mutating production requests are blocked unless you explicitly opt in.
+          </p>
+        </div>
 
-          <!-- Chaining & Runner -->
-          <article class="bento-card span-6">
-            <div class="card-kicker">Automation &amp; Chaining</div>
-            <h3 class="card-title">Response Extractors &amp; Collection Runner</h3>
-            <p class="card-text">
-              Chain tokens, IDs, and headers across requests using <code>JsonPath</code>, <code>Header</code>, <code>Cookie</code>, <code>Regex</code> (1 s ReDoS timeout), or <code>StatusCode</code> rules. Run sequences identically in the UI (<kbd>Ctrl+R</kbd>) or headless CI via <code>--run</code>.
-            </p>
-            <div class="feature-pills">
-              <span class="pill">Drag &amp; Drop Tabs</span>
-              <span class="pill">Move Requests</span>
-              <span class="pill">Opt-In Monitors</span>
+        <div class="cli-layout">
+          <div class="mcp-code-stack">
+            <div class="code-block">
+              <div class="code-header">
+                <span>Claude Code (claude mcp add)</span>
+                <button class="copy-btn" type="button" data-copy-target="mcp-claude-code">Copy</button>
+              </div>
+              <pre id="mcp-claude-code"><span class="tok-cmd">claude</span> mcp add doota -- \
+  /path/to/Doota.App <span class="tok-flag">--mcp</span> \
+  <span class="tok-flag">--project</span> /path/to/your-repo \
+  <span class="tok-flag">--env</span> staging</pre>
             </div>
-          </article>
+
+            <div class="code-block">
+              <div class="code-header">
+                <span>Cursor (.cursor/mcp.json)</span>
+                <button class="copy-btn" type="button" data-copy-target="mcp-cursor-code">Copy</button>
+              </div>
+              <pre id="mcp-cursor-code">{
+  <span class="tok-str">"mcpServers"</span>: {
+    <span class="tok-str">"doota"</span>: {
+      <span class="tok-str">"command"</span>: <span class="tok-str">"/path/to/Doota.App"</span>,
+      <span class="tok-str">"args"</span>: [<span class="tok-str">"--mcp"</span>, <span class="tok-str">"--project"</span>, <span class="tok-str">"/path/to/your-repo"</span>, <span class="tok-str">"--env"</span>, <span class="tok-str">"staging"</span>]
+    }
+  }
+}</pre>
+            </div>
+
+            <div class="exit-codes" aria-label="MCP security guarantees">
+              <div class="exit-row">
+                <span class="exit-pill exit-0">KEY</span>
+                <span><strong>Off-Prompt Secrets</strong> — resolved locally from OS Keychain / Credential Manager / libsecret; never returned to the model.</span>
+              </div>
+              <div class="exit-row">
+                <span class="exit-pill exit-2">SAFE</span>
+                <span><strong>Production Gate</strong> — <code>ProductionSafetyPolicy</code> blocks mutating prod requests unless <code>--allow-production</code> is passed.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>MCP Tool</th>
+                  <th>Capability &amp; Guardrail</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>list_requests</code></td>
+                  <td>Browse saved requests by collection, folder, method, or search term with redacted URLs.</td>
+                </tr>
+                <tr>
+                  <td><code>list_environments</code></td>
+                  <td>Inspect environments, safety tiers, and variable keys—never exposes plaintext secret values.</td>
+                </tr>
+                <tr>
+                  <td><code>get_request</code></td>
+                  <td>Read full request details with auth credentials, secret variables, and sensitive headers scrubbed.</td>
+                </tr>
+                <tr>
+                  <td><code>send_saved_request</code></td>
+                  <td>Execute a saved request using locally resolved keychain secrets and active environment variables.</td>
+                </tr>
+                <tr>
+                  <td><code>run_collection</code></td>
+                  <td>Run a collection or folder sequentially with assertions, variable chaining, <code>startAt</code>, and timeout caps.</td>
+                </tr>
+                <tr>
+                  <td><code>send_request</code></td>
+                  <td>Send an ad-hoc HTTP request through DOOTA's engine with <code>ProductionSafetyPolicy</code> and redaction.</td>
+                </tr>
+                <tr>
+                  <td><code>save_request</code></td>
+                  <td>Create a new request in <code>.doota/</code> without overwriting existing ones; strips secrets &amp; validates via <code>PathSafety</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -361,23 +477,23 @@
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             </div>
             <h3>Pre-Write Secret Stripping</h3>
-            <p><code>DootaJson.StripSecrets</code> and <code>SecretSanitizer</code> strip secret variable values, <code>OAuth2ClientSecret</code>, and raw <code>OAuth2AccessToken</code> before writing <code>.doota/</code> files. Extracted secrets carry <code>[JsonIgnore]</code>.</p>
+            <p><code>DootaJson.StripSecrets</code> and <code>SecretSanitizer</code> strip secret variables, OAuth tokens/passwords, AWS SigV4 keys/tokens, Digest/NTLM passwords, and mTLS passphrases before writing <code>.doota/</code> files.</p>
           </article>
 
           <article class="sec-card">
             <div class="sec-icon" aria-hidden="true">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 15 6-6"/><path d="M15 15h.01M9 9h.01"/></svg>
             </div>
-            <h3>Cross-Origin Redirect Stripping</h3>
-            <p><code>DootaHttpExecutionEngine</code> handles redirects manually and strips <code>Authorization</code>, <code>Proxy-Authorization</code>, and sensitive headers across origins while scoping cookies per hop.</p>
+            <h3>Sandboxed Scripting &amp; Safe Imports</h3>
+            <p><code>DootaScriptEngine</code> enforces a 10,000-step / 2 s / 64-depth sandbox with zero filesystem, network, or reflection APIs. Bruno/Postman/<code>.http</code> importers strip local upload paths and never execute imported scripts.</p>
           </article>
 
           <article class="sec-card">
             <div class="sec-icon" aria-hidden="true">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
             </div>
-            <h3>Production Safety Gates</h3>
-            <p><code>VerifyTls</code> defaults to <code>true</code>. Mutating requests against protected environments or host patterns require explicit confirmation—and <code>--allow-production</code> defaults <strong>OFF</strong> in the runner and CLI.</p>
+            <h3>Production Safety &amp; Zero Telemetry</h3>
+            <p><code>VerifyTls</code> defaults to <code>true</code>. Mutating requests against protected environments/hosts require explicit opt-in across UI, <code>--run</code>, and <code>--mcp</code>. Update checks default <strong>OFF</strong> and send zero telemetry.</p>
           </article>
 
           <article class="sec-card">
@@ -385,15 +501,15 @@
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="m1 1 22 22"/></svg>
             </div>
             <h3>Redaction by Default</h3>
-            <p><code>SecretRedactor</code> masks registered secrets and sensitive headers in logs, diagnostics, copied cURL commands, stored history, redacted cookie exports, and collection run summaries as <code>••••••••</code>.</p>
+            <p><code>SecretRedactor</code> masks registered secrets and sensitive headers in logs, diagnostics, copied cURL &amp; code snippets, MCP tool responses, script logs, stored history, cookie exports, and runner summaries.</p>
           </article>
 
           <article class="sec-card">
             <div class="sec-icon" aria-hidden="true">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"/></svg>
             </div>
-            <h3>Path &amp; Git Ref Validation</h3>
-            <p><code>PathSafety</code> and <code>PathValidator</code> reject <code>..</code> traversal, rooted escapes, invalid names, and reserved device names. Git commands execute strictly via <code>ArgumentList</code> with validated refs.</p>
+            <h3>Path, Redirect &amp; Git Hardening</h3>
+            <p><code>PathSafety</code> rejects <code>..</code> traversal, symlink escapes, and reserved names. Cross-origin redirects strip auth headers; Digest/NTLM credentials stay origin-scoped; Git runs via <code>ArgumentList</code> only.</p>
           </article>
         </div>
       </div>
@@ -403,10 +519,10 @@
     <section class="section" id="cli">
       <div class="container">
         <div class="section-head">
-          <span class="section-eyebrow">Headless Collection Runner</span>
-          <h2 class="section-title">One engine for desktop and CI</h2>
+          <span class="section-eyebrow">Headless Collection Runner &amp; CLI</span>
+          <h2 class="section-title">One NativeAOT binary for desktop, CI, and MCP</h2>
           <p class="section-desc">
-            Invoke the exact same <code>CollectionRunner</code> engine from your terminal or CI pipeline using the NativeAOT binary—no separate Node runtime required.
+            Invoke the exact same <code>CollectionRunner</code> engine from CI via <code>--run</code>, launch an AI stdio server via <code>--mcp</code>, or open straight into a scratch tab via <code>--scratch</code>—zero Node.js runtime required.
           </p>
         </div>
 
@@ -452,7 +568,15 @@
               <tbody>
                 <tr>
                   <td><code>--run &lt;collection&gt;</code></td>
-                  <td>Collection slug, ID, or name to execute (required for CLI mode).</td>
+                  <td>Collection slug, ID, or name to execute in headless CI mode.</td>
+                </tr>
+                <tr>
+                  <td><code>--mcp</code></td>
+                  <td>Start the built-in stdio JSON-RPC 2.0 MCP server for Claude Code / Cursor.</td>
+                </tr>
+                <tr>
+                  <td><code>--scratch</code></td>
+                  <td>Launch desktop immediately into an in-memory scratch tab (no Git repo needed).</td>
                 </tr>
                 <tr>
                   <td><code>--project &lt;path&gt;</code></td>
@@ -464,7 +588,7 @@
                 </tr>
                 <tr>
                   <td><code>--folder &lt;folder&gt;</code></td>
-                  <td>Optional folder slug, ID, or name filter.</td>
+                  <td>Optional folder slug, ID, or name filter (for <code>--run</code>).</td>
                 </tr>
                 <tr>
                   <td><code>--env &lt;env&gt;</code></td>
@@ -589,7 +713,7 @@
           <span class="section-eyebrow">GitHub Releases</span>
           <h2 class="section-title">Download DOOTA</h2>
           <p class="section-desc">
-            Self-contained NativeAOT release bundles are built by GitHub Actions on every <code>v*.*.*</code> tag with detached debug symbols and SHA-256 checksums.
+            Self-contained NativeAOT release bundles for Linux x64, Windows x64, macOS Apple Silicon (<code>DOOTA.app</code>), and macOS Intel (<code>DOOTA.app</code>) are built by GitHub Actions with detached debug symbols and SHA-256 checksums.
           </p>
         </div>
 
@@ -619,15 +743,17 @@
             <div class="dl-asset" id="dl-file-linux">doota-&lt;tag&gt;-linux-x64.tar.gz</div>
             <div class="dl-meta">
               <span>NativeAOT executable</span>
-              <span id="dl-size-linux">18.29 MiB binary</span>
+              <span id="dl-size-linux">Built via Actions</span>
             </div>
             <div class="dl-actions">
               <a class="btn btn-primary" id="dl-btn-linux" href="https://github.com/lnreddy-labs/doota-releases/releases/latest" target="_blank" rel="noopener noreferrer">
                 Download .tar.gz
               </a>
-              <a class="dl-sym-link" id="dl-sym-linux" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
-                Debug symbols (-symbols.tar.gz)
-              </a>
+              <div class="dl-aux-links">
+                <a class="dl-sym-link" id="dl-sym-linux" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
+                  Debug symbols (-symbols.tar.gz)
+                </a>
+              </div>
             </div>
           </article>
 
@@ -646,37 +772,70 @@
               <a class="btn btn-primary" id="dl-btn-windows" href="https://github.com/lnreddy-labs/doota-releases/releases/latest" target="_blank" rel="noopener noreferrer">
                 Download .zip
               </a>
-              <a class="dl-sym-link" id="dl-sym-windows" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
-                Debug symbols (-symbols.zip)
-              </a>
+              <div class="dl-aux-links">
+                <a class="dl-sym-link" id="dl-sym-windows" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
+                  Debug symbols (-symbols.zip)
+                </a>
+              </div>
             </div>
           </article>
 
-          <article class="download-card" data-os="macos">
+          <article class="download-card" data-os="macos-arm64">
             <div class="dl-card-top">
               <h3 class="dl-os-name">macOS Apple Silicon</h3>
               <span class="rec-badge">Recommended</span>
             </div>
-            <p class="dl-arch">RID: osx-arm64 · tar.gz</p>
-            <div class="dl-asset" id="dl-file-macos">doota-&lt;tag&gt;-osx-arm64.tar.gz</div>
+            <p class="dl-arch">RID: osx-arm64 · DOOTA.app (.zip)</p>
+            <div class="dl-asset" id="dl-file-macos-arm64">doota-&lt;tag&gt;-osx-arm64.zip</div>
             <div class="dl-meta">
-              <span>NativeAOT executable</span>
-              <span id="dl-size-macos">Built via Actions</span>
+              <span>Native .app bundle</span>
+              <span id="dl-size-macos-arm64">Built via Actions</span>
             </div>
             <div class="dl-actions">
-              <a class="btn btn-primary" id="dl-btn-macos" href="https://github.com/lnreddy-labs/doota-releases/releases/latest" target="_blank" rel="noopener noreferrer">
-                Download .tar.gz
+              <a class="btn btn-primary" id="dl-btn-macos-arm64" href="https://github.com/lnreddy-labs/doota-releases/releases/latest" target="_blank" rel="noopener noreferrer">
+                Download DOOTA.app
               </a>
-              <a class="dl-sym-link" id="dl-sym-macos" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
-                Debug symbols (-symbols.tar.gz)
+              <div class="dl-aux-links">
+                <a class="dl-sym-link" id="dl-alt-macos-arm64" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
+                  Portable tarball (.tar.gz)
+                </a>
+                <a class="dl-sym-link" id="dl-sym-macos-arm64" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
+                  Debug symbols (-symbols.tar.gz)
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="download-card" data-os="macos-x64">
+            <div class="dl-card-top">
+              <h3 class="dl-os-name">macOS Intel</h3>
+              <span class="rec-badge">Recommended</span>
+            </div>
+            <p class="dl-arch">RID: osx-x64 · DOOTA.app (.zip)</p>
+            <div class="dl-asset" id="dl-file-macos-x64">doota-&lt;tag&gt;-osx-x64.zip</div>
+            <div class="dl-meta">
+              <span>Native .app bundle</span>
+              <span id="dl-size-macos-x64">Built via Actions</span>
+            </div>
+            <div class="dl-actions">
+              <a class="btn btn-primary" id="dl-btn-macos-x64" href="https://github.com/lnreddy-labs/doota-releases/releases/latest" target="_blank" rel="noopener noreferrer">
+                Download DOOTA.app
               </a>
+              <div class="dl-aux-links">
+                <a class="dl-sym-link" id="dl-alt-macos-x64" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
+                  Portable tarball (.tar.gz)
+                </a>
+                <a class="dl-sym-link" id="dl-sym-macos-x64" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
+                  Debug symbols (-symbols.tar.gz)
+                </a>
+              </div>
             </div>
           </article>
         </div>
 
         <div class="dl-note">
           <p>
-            <strong>Platform verification note:</strong> Linux x64 NativeAOT publish, headless UI checks, and CLI <code>--run</code> smoke tests are verified directly on Linux x64. Windows x64 and macOS arm64 bundles are compiled and tested via the GitHub Actions NativeAOT matrix. Always verify downloads against <code>SHA256SUMS.txt</code>.
+            <strong>Packaging &amp; verification:</strong> All four NativeAOT targets (<code>linux-x64</code>, <code>win-x64</code>, <code>osx-arm64</code>, <code>osx-x64</code>) are built via GitHub Actions with detached symbols and <code>SHA256SUMS.txt</code>. Package-manager templates for WinGet, Scoop, Homebrew Cask, and Linux <code>.desktop</code>/AppImage live in <code>packaging/</code>.
           </p>
           <a class="btn btn-secondary btn-sm" href="https://github.com/lnreddy-labs/doota-releases/releases" target="_blank" rel="noopener noreferrer">
             All Releases
@@ -691,7 +850,7 @@
           <pre id="build-source-code"><span class="tok-comment"># Verify downloaded bundle against SHA256SUMS.txt</span>
 <span class="tok-cmd">sha256sum</span> <span class="tok-flag">-c</span> SHA256SUMS.txt <span class="tok-flag">--ignore-missing</span>
 
-<span class="tok-comment"># Extract and launch with the starter sample workspace</span>
+<span class="tok-comment"># Extract and launch with the starter sample workspace (or --scratch)</span>
 <span class="tok-cmd">tar</span> <span class="tok-flag">-xzf</span> doota-v0.1.0-linux-x64.tar.gz
 <span class="tok-cmd">./Doota.App</span> <span class="tok-flag">--sample</span> /tmp/doota-sample</pre>
         </div>
@@ -728,7 +887,9 @@
             <h3>Info</h3>
             <ul>
               <li><a href="https://github.com/lnreddy-labs/doota-releases/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a></li>
+              <li><a href="https://github.com/lnreddy-labs/doota-releases/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
               <li><a href="https://github.com/lnreddy-labs/doota-releases/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-NOTICES.md</a></li>
+              <li><a href="#mcp">MCP Server</a></li>
               <li><a href="#cli">CLI Reference</a></li>
             </ul>
           </div>
